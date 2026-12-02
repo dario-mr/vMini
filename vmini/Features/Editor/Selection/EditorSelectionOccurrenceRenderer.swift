@@ -3,9 +3,9 @@ import AppKit
 private enum SelectionOccurrenceStyle {
     static let fillOpacity: CGFloat = 0.2
     static let colorOpacity: CGFloat = 0.95
-    static let lineWidth: CGFloat = 1
+    static let lineWidth: CGFloat = 0.6
     static let cornerRadius: CGFloat = 3
-    static let horizontalPadding: CGFloat = -1
+    static let horizontalPadding: CGFloat = 1
     static let verticalPadding: CGFloat = -1
 }
 
