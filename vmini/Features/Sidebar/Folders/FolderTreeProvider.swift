@@ -116,9 +116,9 @@ final class FolderTreeProvider: FolderTreeProviding {
             // The outline still holds refreshed directories; evict only their descendants.
             if removingRoots || !invalidatedPaths.contains(path) {
                 nodesByPath.removeValue(forKey: path)
+                metadataByPath.removeValue(forKey: path)
             }
             childURLsByPath.removeValue(forKey: path)
-            metadataByPath.removeValue(forKey: path)
             pendingChildLoads.removeValue(forKey: path)?.task.cancel()
         }
 

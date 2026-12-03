@@ -208,6 +208,23 @@ final class SidebarAndPersistenceTests: XCTestCase {
         XCTAssertEqual(titles, ["Alpha.app", "Beta", ".secret", "gamma.txt"])
     }
 
+    func testFolderTreeProviderSkipsUnchangedParentRefreshAfterLoadingSubfolder() async throws {
+        let rootURL = try makeTemporaryDirectory(name: "unchanged-parent")
+        let subURL = rootURL.appendingPathComponent("sub", isDirectory: true)
+        try FileManager.default.createDirectory(at: subURL, withIntermediateDirectories: false)
+        try "file".write(to: subURL.appendingPathComponent("file.txt"), atomically: true, encoding: .utf8)
+
+        let provider = FolderTreeProvider()
+        await provider.loadChildren(for: rootURL)
+        await provider.loadChildren(for: subURL)
+
+        let reloaded = expectation(description: "unchanged parent reloaded")
+        reloaded.isInverted = true
+        provider.onChildrenLoaded = { _ in reloaded.fulfill() }
+        provider.refreshChildren(for: rootURL)
+        await fulfillment(of: [reloaded], timeout: 0.5)
+    }
+
     func testFolderTreeProviderRefreshesNodeWhenFileBecomesDirectory() async throws {
         let rootURL = try makeTemporaryDirectory(name: "file-to-directory")
         let replacedURL = rootURL.appendingPathComponent("Replaced")
