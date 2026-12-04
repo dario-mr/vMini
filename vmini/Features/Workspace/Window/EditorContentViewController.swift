@@ -68,6 +68,8 @@ final class EditorContentViewController: NSViewController {
         view.addSubview(resizeHandle)
 
         let widthConstraint = sidebarView.widthAnchor.constraint(equalToConstant: sidebarResizer.storedWidth())
+        // Below the window's own size, so the editor's minimum content width caps the sidebar instead of widening the window.
+        widthConstraint.priority = NSLayoutConstraint.Priority(NSLayoutConstraint.Priority.windowSizeStayPut.rawValue - 1)
         sidebarWidthConstraint = widthConstraint
 
         NSLayoutConstraint.activate([
@@ -75,6 +77,7 @@ final class EditorContentViewController: NSViewController {
             sidebarView.topAnchor.constraint(equalTo: view.topAnchor),
             sidebarView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             widthConstraint,
+            sidebarView.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -OpenFilesSidebarResizer.minimumEditorWidth),
 
             tabBarController.view.leadingAnchor.constraint(equalTo: sidebarView.trailingAnchor),
             tabBarController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -149,6 +152,11 @@ final class EditorContentViewController: NSViewController {
         activeEditor?.restoreNavigationSelection(location.selection)
     }
 
+    func revealInStorages(_ document: Document) {
+        guard let location = document.fileURL.flatMap({ S3DownloadCache.remoteLocation(for: $0) }) else { return }
+        sidebarViewController.revealInStorages(location)
+    }
+
     func setDocumentOpening(_ isOpening: Bool) {
         statusBarView.setDocumentOpening(isOpening)
     }
@@ -170,6 +178,9 @@ final class EditorContentViewController: NSViewController {
         }
         tabBarController.onCloseAllDocuments = { [weak self] in
             self?.closeAll()
+        }
+        tabBarController.onRevealDocumentInStorages = { [weak self] document in
+            self?.revealInStorages(document)
         }
         tabBarController.onCreateNewDocument = { [weak self] in
             self?.createNewTabFromTabBar()

@@ -216,7 +216,11 @@ final class WorkspaceDocumentCoordinator: WorkspaceDocumentRouting {
             document.close()
             if !openDocumentsStore.contains(document) {
                 didClose = true
-                closedDocumentHistory.record(document: document)
+                if document.isRemoteCopy {
+                    document.fileURL.map { S3DownloadCache.removeFile(at: $0) }
+                } else {
+                    closedDocumentHistory.record(document: document)
+                }
                 if openDocumentsStore.documents.isEmpty {
                     onNeedsWindowStateRefresh?()
                 }

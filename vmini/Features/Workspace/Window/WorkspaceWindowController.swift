@@ -75,6 +75,15 @@ final class WorkspaceWindowController: NSWindowController {
         SettingsCoordinator.shared.presentSettingsSheet(attachedTo: window)
     }
 
+    func presentStorageConnections() {
+        if window == nil {
+            showWindow(nil)
+        }
+
+        guard let window else { return }
+        S3ConnectionsManagerViewController.present(attachedTo: window)
+    }
+
     func closeCurrentDocument() {
         documentCoordinator.closeCurrentDocument()
     }

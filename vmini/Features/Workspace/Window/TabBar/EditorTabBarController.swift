@@ -15,6 +15,7 @@ final class EditorTabBarController {
     var onTogglePinDocument: ((Document) -> Void)?
     var onCloseOtherDocuments: ((Document) -> Void)?
     var onCloseAllDocuments: (() -> Void)?
+    var onRevealDocumentInStorages: ((Document) -> Void)?
     var onCreateNewDocument: (() -> Void)?
 
     private let scrollView = NSScrollView()
@@ -139,6 +140,9 @@ final class EditorTabBarController {
         }
         tabView.onCloseAll = { [weak self] in
             self?.onCloseAllDocuments?()
+        }
+        tabView.onRevealInStorages = { [weak self] document in
+            self?.onRevealDocumentInStorages?(document)
         }
         tabView.onDragStarted = { [weak self] tabView, locationInWindow in
             self?.beginTabDrag(for: tabView, locationInWindow: locationInWindow)

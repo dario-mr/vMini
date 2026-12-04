@@ -12,4 +12,6 @@ enum UserDefaultsKeys {
     static let openFolders = "OpenFolders"
     static let openFoldersExpandedPaths = "OpenFolders.expandedPaths"
     static let pinnedTabIdentifiers = "PinnedTabIdentifiers"
+    static let s3Connections = "S3Connections"
+    static let sidebarFoldersFraction = "SidebarFoldersFraction"
 }

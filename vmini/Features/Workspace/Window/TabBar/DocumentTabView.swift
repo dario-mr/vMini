@@ -25,6 +25,7 @@ final class DocumentTabView: NSView {
     var onTogglePin: ((Document) -> Void)?
     var onCloseOthers: ((Document) -> Void)?
     var onCloseAll: (() -> Void)?
+    var onRevealInStorages: ((Document) -> Void)?
     var onDragStarted: ((DocumentTabView, NSPoint) -> Void)?
     var onDragMoved: ((DocumentTabView, NSPoint) -> Void)?
     var onDragEnded: ((DocumentTabView) -> Void)?
@@ -330,6 +331,7 @@ final class DocumentTabView: NSView {
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Copy Path", action: #selector(copyPathFromMenu), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Show in Finder", action: #selector(showInFinderFromMenu), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Reveal in Storages", action: #selector(revealInStoragesFromMenu), keyEquivalent: ""))
 
         for item in menu.items {
             item.target = self
@@ -357,7 +359,8 @@ final class DocumentTabView: NSView {
 
     @objc
     private func copyPathFromMenu() {
-        guard let path = document?.fileURL?.path else { return }
+        guard let fileURL = document?.fileURL else { return }
+        let path = S3DownloadCache.remotePath(for: fileURL) ?? fileURL.path
 
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -369,6 +372,12 @@ final class DocumentTabView: NSView {
         guard let fileURL = document?.fileURL else { return }
         NSWorkspace.shared.activateFileViewerSelecting([fileURL])
     }
+
+    @objc
+    private func revealInStoragesFromMenu() {
+        guard let document else { return }
+        onRevealInStorages?(document)
+    }
 }
 
 extension DocumentTabView: NSMenuItemValidation {
@@ -376,6 +385,9 @@ extension DocumentTabView: NSMenuItemValidation {
         if menuItem.action == #selector(copyPathFromMenu)
             || menuItem.action == #selector(showInFinderFromMenu) {
             return document?.fileURL != nil
+        }
+        if menuItem.action == #selector(revealInStoragesFromMenu) {
+            return document?.isRemoteCopy == true
         }
 
         return true
