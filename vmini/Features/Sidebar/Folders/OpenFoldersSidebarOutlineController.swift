@@ -5,6 +5,7 @@ final class OpenFoldersSidebarOutlineController: NSObject, NSOutlineViewDataSour
     enum Constants {
         static let rowFontSize: CGFloat = 13
         static let rowHeight: CGFloat = rowFontSize * 2
+        static let iconLeadingInset: CGFloat = 2
     }
 
     var onFileSelected: ((URL) -> Void)?
@@ -104,14 +105,20 @@ final class OpenFoldersSidebarOutlineController: NSObject, NSOutlineViewDataSour
 
         cellView.imageView?.image = icon(for: node)
         cellView.imageView?.alphaValue = node.isDirectory ? 1 : 0.82
-        cellView.textField?.stringValue = node.title
-        cellView.textField?.font = NSFont.systemFont(
-            ofSize: Constants.rowFontSize,
-            weight: node.isDirectory ? .medium : .regular
-        )
+        cellView.textField?.attributedStringValue = attributedTitle(for: node)
         cellView.toolTip = node.title
-        cellView.textField?.textColor = AppColors.folderSidebarText.withAlphaComponent(node.isDirectory ? 1 : 0.86)
         return cellView
+    }
+
+    func attributedTitle(forRow row: Int) -> NSAttributedString? {
+        (outlineView?.item(atRow: row) as? FolderTreeNode).map(attributedTitle(for:))
+    }
+
+    private func attributedTitle(for node: FolderTreeNode) -> NSAttributedString {
+        NSAttributedString(string: node.title, attributes: [
+            .font: NSFont.systemFont(ofSize: Constants.rowFontSize, weight: node.isDirectory ? .medium : .regular),
+            .foregroundColor: AppColors.folderSidebarText.withAlphaComponent(node.isDirectory ? 1 : 0.86),
+        ])
     }
 
     func outlineViewSelectionDidChange(_ notification: Notification) {
@@ -151,10 +158,7 @@ final class OpenFoldersSidebarOutlineController: NSObject, NSOutlineViewDataSour
 
     @objc
     private func activateSelectedItem() {
-        guard let outlineView else { return }
-
-        let row = outlineView.clickedRow >= 0 ? outlineView.clickedRow : outlineView.selectedRow
-        guard row >= 0, let node = outlineView.item(atRow: row) as? FolderTreeNode else { return }
+        guard let outlineView, let node = outlineView.item(atRow: outlineView.clickedRow) as? FolderTreeNode else { return }
 
         folderStore.select(node.url)
         applySelection()
@@ -176,9 +180,7 @@ final class OpenFoldersSidebarOutlineController: NSObject, NSOutlineViewDataSour
 
     @objc
     private func keepSelectedFileOpen() {
-        guard let outlineView else { return }
-        let row = outlineView.clickedRow >= 0 ? outlineView.clickedRow : outlineView.selectedRow
-        guard row >= 0, let node = outlineView.item(atRow: row) as? FolderTreeNode else { return }
+        guard let outlineView, let node = outlineView.item(atRow: outlineView.clickedRow) as? FolderTreeNode else { return }
         if node.isDirectory {
             toggleExpansion(of: node, in: outlineView)
         } else {
@@ -256,7 +258,7 @@ final class OpenFoldersSidebarOutlineController: NSObject, NSOutlineViewDataSour
         let textField = NSTextField(labelWithString: "")
         textField.translatesAutoresizingMaskIntoConstraints = false
         textField.usesSingleLineMode = true
-        textField.lineBreakMode = .byTruncatingMiddle
+        textField.lineBreakMode = .byClipping
         textField.font = NSFont.systemFont(ofSize: Constants.rowFontSize)
 
         cellView.imageView = imageView
@@ -265,13 +267,13 @@ final class OpenFoldersSidebarOutlineController: NSObject, NSOutlineViewDataSour
         cellView.addSubview(textField)
 
         NSLayoutConstraint.activate([
-            imageView.leadingAnchor.constraint(equalTo: cellView.leadingAnchor, constant: 2),
+            imageView.leadingAnchor.constraint(equalTo: cellView.leadingAnchor, constant: Constants.iconLeadingInset),
             imageView.centerYAnchor.constraint(equalTo: cellView.centerYAnchor),
             imageView.widthAnchor.constraint(equalToConstant: 16),
             imageView.heightAnchor.constraint(equalToConstant: 16),
 
             textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 6),
-            textField.trailingAnchor.constraint(equalTo: cellView.trailingAnchor, constant: -12),
+            textField.trailingAnchor.constraint(equalTo: cellView.trailingAnchor, constant: -SidebarRowWidthFitting.trailingInset),
             textField.centerYAnchor.constraint(equalTo: cellView.centerYAnchor),
         ])
 

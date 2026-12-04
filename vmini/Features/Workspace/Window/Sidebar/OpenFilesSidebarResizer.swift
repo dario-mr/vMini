@@ -3,7 +3,7 @@ import AppKit
 @MainActor
 final class OpenFilesSidebarResizer: NSObject {
     static let minimumWidth: CGFloat = 220
-    static let maximumWidth: CGFloat = 420
+    static let minimumEditorWidth: CGFloat = 80
     static let defaultWidth: CGFloat = 300
     static let handleWidth: CGFloat = 12
 
@@ -23,7 +23,7 @@ final class OpenFilesSidebarResizer: NSObject {
     func storedWidth() -> CGFloat {
         let width = persistence.openFilesSidebarWidth
         guard width > 0 else { return Self.defaultWidth }
-        return Self.clamp(width)
+        return max(width, Self.minimumWidth)
     }
 
     func attach(to handle: ResizeHandleView, in view: NSView, widthConstraint: NSLayoutConstraint) {
@@ -49,9 +49,10 @@ final class OpenFilesSidebarResizer: NSObject {
             dragStartWidth = widthConstraint.constant
         case .changed:
             let translation = gestureRecognizer.translation(in: view).x
-            widthConstraint.constant = Self.clamp(dragStartWidth + translation)
+            widthConstraint.constant = clamp(dragStartWidth + translation, in: view)
         case .ended, .cancelled:
-            let finalWidth = Self.clamp(widthConstraint.constant)
+            let shownWidth = (widthConstraint.firstItem as? NSView)?.frame.width ?? widthConstraint.constant
+            let finalWidth = clamp(min(widthConstraint.constant, shownWidth), in: view)
             widthConstraint.constant = finalWidth
             persistence.openFilesSidebarWidth = finalWidth
         default:
@@ -59,7 +60,8 @@ final class OpenFilesSidebarResizer: NSObject {
         }
     }
 
-    private static func clamp(_ width: CGFloat) -> CGFloat {
-        min(max(width, minimumWidth), maximumWidth)
+    private func clamp(_ width: CGFloat, in view: NSView) -> CGFloat {
+        let maximumWidth = max(Self.minimumWidth, view.bounds.width - Self.minimumEditorWidth)
+        return min(max(width, Self.minimumWidth), maximumWidth)
     }
 }

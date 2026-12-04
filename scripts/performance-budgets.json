@@ -72,6 +72,13 @@
       "metrics": {
         "medianMilliseconds": { "relativeAllowance": 0.3, "absoluteAllowanceMilliseconds": 50, "ceilingMilliseconds": 1000 }
       }
+    },
+    "sidebar-layout": {
+      "classification": "sidebar-layout",
+      "metrics": {
+        "medianMilliseconds": { "relativeAllowance": 0.2, "absoluteAllowanceMilliseconds": 5, "ceilingMilliseconds": 8 },
+        "p95Milliseconds": { "relativeAllowance": 0.2, "absoluteAllowanceMilliseconds": 5, "ceilingMilliseconds": 16 }
+      }
     }
   },
   "scenarios": {
@@ -101,6 +108,7 @@
     "parquet.sort.text": "parquet-query",
     "parquet.filter.rare": "parquet-query",
     "parquet.search.no-match": "parquet-search",
-    "parquet.wide.view": "parquet-view"
+    "parquet.wide.view": "parquet-view",
+    "sidebar.resize.5000-rows": "sidebar-layout"
   }
 }

@@ -34,9 +34,14 @@ final class AppCommandDispatcher: NSObject, NSMenuItemValidation {
     @objc func toggleWordWrap(_ sender: Any?) { EditorSettings.toggleWordWrap() }
     @objc func navigateBack(_ sender: Any?) { workspaceResolver.activeEditorContentViewController()?.navigateBack() }
     @objc func navigateForward(_ sender: Any?) { workspaceResolver.activeEditorContentViewController()?.navigateForward() }
+    @objc func revealActiveDocumentInStorages(_ sender: Any?) {
+        guard let document = OpenDocumentsStore.shared.activeDocument else { return }
+        workspaceResolver.activeEditorContentViewController()?.revealInStorages(document)
+    }
     @objc func toggleInvisibleCharacters(_ sender: Any?) { EditorSettings.toggleInvisibleCharacters() }
     @objc func newDocument(_ sender: Any?) { documentRouter.createUntitledDocument() }
     @objc func showSettings(_ sender: Any?) { WorkspaceWindowController.shared.presentSettingsSheet() }
+    @objc func showStorageConnections(_ sender: Any?) { WorkspaceWindowController.shared.presentStorageConnections() }
 
     @objc
     func openDocumentOrFolder(_ sender: Any?) {
@@ -114,6 +119,10 @@ final class AppCommandDispatcher: NSObject, NSMenuItemValidation {
 
         if menuItem.action == #selector(showGoToLine(_:)) || menuItem.action == #selector(performEditorSearchAction(_:)) {
             return OpenDocumentsStore.shared.activeDocument.map { !$0.isReadOnly } ?? false
+        }
+
+        if menuItem.action == #selector(revealActiveDocumentInStorages(_:)) {
+            return OpenDocumentsStore.shared.activeDocument?.isRemoteCopy == true
         }
 
         if menuItem.action == #selector(reopenClosedDocument(_:)) {

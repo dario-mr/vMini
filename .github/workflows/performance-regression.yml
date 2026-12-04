@@ -66,6 +66,10 @@ jobs:
             mkdir -p base/Tests/vminiTests/Features/Parquet
             cp candidate/Tests/vminiTests/Features/Parquet/ParquetPerformanceTests.swift base/Tests/vminiTests/Features/Parquet/
           fi
+          if [[ -f base/vmini/Features/Sidebar/SidebarRowWidthFitting.swift ]]; then
+            mkdir -p base/Tests/vminiTests/Features/Sidebar
+            cp candidate/Tests/vminiTests/Features/Sidebar/SidebarPerformanceTests.swift base/Tests/vminiTests/Features/Sidebar/
+          fi
           rsync -a --delete candidate/Tests/vminiTests/PerformanceCorpus/ base/Tests/vminiTests/PerformanceCorpus/
           cp candidate/scripts/benchmark-performance.sh base/scripts/
           cp candidate/scripts/compare_performance.py base/scripts/

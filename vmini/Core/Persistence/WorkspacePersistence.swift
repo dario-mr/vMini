@@ -50,6 +50,16 @@ final class WorkspacePersistence {
         set { userDefaults.set(newValue, forKey: UserDefaultsKeys.syntaxLanguageOverrides) }
     }
 
+    var sidebarFoldersFraction: Double {
+        get { userDefaults.double(forKey: UserDefaultsKeys.sidebarFoldersFraction) }
+        set { userDefaults.set(newValue, forKey: UserDefaultsKeys.sidebarFoldersFraction) }
+    }
+
+    var s3ConnectionsData: Data? {
+        get { userDefaults.data(forKey: UserDefaultsKeys.s3Connections) }
+        set { set(newValue, forKey: UserDefaultsKeys.s3Connections) }
+    }
+
     private func set(_ value: Any?, forKey key: String) {
         if let value {
             userDefaults.set(value, forKey: key)

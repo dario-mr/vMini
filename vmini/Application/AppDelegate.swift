@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if await SessionRestorer.reopenLastFiles() == false {
                 WorkspaceDocumentCoordinator.shared.createUntitledDocument()
             }
+            S3DownloadCache.prune(keeping: OpenDocumentsStore.shared.documents.compactMap(\.fileURL))
         }
     }
 

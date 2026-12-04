@@ -16,6 +16,7 @@ final class Document: NSDocument {
     private(set) var parquetSession: ParquetSession?
     private var parquetController: ParquetViewController?
     var isReadOnly: Bool { parquetSession != nil }
+    var isRemoteCopy: Bool { fileURL.flatMap { S3DownloadCache.remotePath(for: $0) } != nil }
     private let openDocumentsStore: OpenDocumentsStore
     private let fileLifecycleController: DocumentFileLifecycleController
     private let syntaxHighlightingObservers = Observers<Document>()
@@ -55,7 +56,7 @@ final class Document: NSDocument {
             return displayName
         }
 
-        return (fileURL.path as NSString).abbreviatingWithTildeInPath
+        return S3DownloadCache.remotePath(for: fileURL) ?? (fileURL.path as NSString).abbreviatingWithTildeInPath
     }
 
     var autoDetectedSyntaxLanguage: SyntaxLanguage {
@@ -366,6 +367,7 @@ final class Document: NSDocument {
             }
         }
         editorViewController.syntaxLanguage = syntaxLanguage
+        editorViewController.isEditable = !isRemoteCopy
         editorViewController.documentURLProvider = { [weak self] in self?.fileURL }
         return editorViewController
     }

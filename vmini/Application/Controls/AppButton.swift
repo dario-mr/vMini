@@ -67,6 +67,13 @@ class AppButton: NSButton {
         }
     }
 
+    override var isEnabled: Bool {
+        didSet {
+            alphaValue = isEnabled ? 1 : 0.45
+            applyHoverState(animated: false)
+        }
+    }
+
     override var intrinsicContentSize: NSSize {
         let size = super.intrinsicContentSize
         return NSSize(width: size.width + Layout.horizontalPadding * 2, height: size.height)
