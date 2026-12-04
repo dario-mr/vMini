@@ -25,8 +25,8 @@ final class OpenFoldersSidebarViewController: NSViewController {
 
     private let headerContainer = NSView()
     private let headerLabel = NSTextField(labelWithString: "FOLDERS")
-    private let scrollView = NSScrollView()
-    private let outlineView = NSOutlineView()
+    private let scrollView = OverlayScrollView()
+    private let outlineView = SidebarOutlineView()
     private let folderStore: OpenFoldersStore
     private let outlineController: OpenFoldersSidebarOutlineController
     private let folderWatcher = SidebarFolderWatcher()
@@ -113,15 +113,15 @@ final class OpenFoldersSidebarViewController: NSViewController {
         outlineView.style = .sourceList
         outlineView.indentationPerLevel = Constants.indentationPerLevel
         outlineController.attach(to: outlineView)
+        outlineView.rowLeadingInset = OpenFoldersSidebarOutlineController.Constants.iconLeadingInset
+        outlineView.rowTitle = { [weak self] row in self?.outlineController.attributedTitle(forRow: row) }
 
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.borderType = .noBorder
-        scrollView.hasVerticalScroller = true
-        scrollView.scrollerStyle = .overlay
-        scrollView.autohidesScrollers = true
         scrollView.drawsBackground = false
         scrollView.backgroundColor = .clear
         scrollView.documentView = outlineView
+        SidebarRowWidthFitting.configure(outlineView, in: scrollView)
     }
 
     private func applyTheme() {

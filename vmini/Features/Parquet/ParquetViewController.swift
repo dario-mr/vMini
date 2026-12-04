@@ -3,7 +3,7 @@ import AppKit
 final class ParquetViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate, NSMenuItemValidation {
     private let session: ParquetSession
     private let tableView = ParquetTableView()
-    private let scrollView = NSScrollView()
+    private let scrollView = OverlayScrollView()
     private let headerView = ParquetTableHeaderView()
     private let toolbar = ParquetToolbarView()
     private let queryMessage = NSTextField(wrappingLabelWithString: "")

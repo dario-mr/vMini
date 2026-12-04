@@ -24,7 +24,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, @preconc
     var onCursorPositionChanged: (() -> Void)?
     var onNavigationCheckpoint: ((NSRange, NSRange) -> Void)?
 
-    private let scrollView = NSScrollView()
+    private let scrollView = OverlayScrollView()
     private let formattingErrorBannerView = ErrorBannerView()
     private let textView = FileDropTextView()
     private(set) lazy var searchController = EditorSearchController(textView: textView)

@@ -55,6 +55,8 @@ enum MenuBuilder {
         let openRecentItem = NSMenuItem(title: "Open Recent", action: nil, keyEquivalent: "")
         openRecentItem.submenu = makeOpenRecentMenu(commandTarget: commandTarget)
         menu.addItem(openRecentItem)
+        let storageItem = menu.addItem(withTitle: "Storage Connections…", action: #selector(AppCommandDispatcher.showStorageConnections(_:)), keyEquivalent: "")
+        storageItem.target = commandTarget
 
         menu.addItem(.separator())
         let closeItem = menu.addItem(withTitle: "Close", action: #selector(AppCommandDispatcher.closeCurrentDocument(_:)), keyEquivalent: "w")

@@ -37,6 +37,7 @@ final class AppCommandDispatcher: NSObject, NSMenuItemValidation {
     @objc func toggleInvisibleCharacters(_ sender: Any?) { EditorSettings.toggleInvisibleCharacters() }
     @objc func newDocument(_ sender: Any?) { documentRouter.createUntitledDocument() }
     @objc func showSettings(_ sender: Any?) { WorkspaceWindowController.shared.presentSettingsSheet() }
+    @objc func showStorageConnections(_ sender: Any?) { WorkspaceWindowController.shared.presentStorageConnections() }
 
     @objc
     func openDocumentOrFolder(_ sender: Any?) {

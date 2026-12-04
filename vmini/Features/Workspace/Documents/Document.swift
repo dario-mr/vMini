@@ -55,7 +55,7 @@ final class Document: NSDocument {
             return displayName
         }
 
-        return (fileURL.path as NSString).abbreviatingWithTildeInPath
+        return S3DownloadCache.remotePath(for: fileURL) ?? (fileURL.path as NSString).abbreviatingWithTildeInPath
     }
 
     var autoDetectedSyntaxLanguage: SyntaxLanguage {

@@ -7,6 +7,26 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C530000000000000000000FC /* OverlayScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000FB /* OverlayScrollView.swift */; };
+		C530000000000000000000FA /* SidebarRowWidthFittingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000F9 /* SidebarRowWidthFittingTests.swift */; };
+		C530000000000000000000F8 /* SidebarSectionSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000F7 /* SidebarSectionSplitter.swift */; };
+		C530000000000000000000F6 /* SidebarRowWidthFitting.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000F5 /* SidebarRowWidthFitting.swift */; };
+		C530000000000000000000F4 /* S3ConnectionsManagerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000F3 /* S3ConnectionsManagerViewController.swift */; };
+		C530000000000000000000F2 /* S3DownloadCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000F1 /* S3DownloadCacheTests.swift */; };
+		C53000000000000000000004 /* CloudStorageNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000003 /* CloudStorageNode.swift */; };
+		C53000000000000000000006 /* CloudStorageOutlineController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000005 /* CloudStorageOutlineController.swift */; };
+		C53000000000000000000008 /* CloudStorageSidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000007 /* CloudStorageSidebarViewController.swift */; };
+		C5300000000000000000000A /* S3Client.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000009 /* S3Client.swift */; };
+		C5300000000000000000000C /* S3Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5300000000000000000000B /* S3Connection.swift */; };
+		C53000000000000000000100 /* S3ConnectionsSheetStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000FF /* S3ConnectionsSheetStyle.swift */; };
+		C530000000000000000000FE /* S3ConnectionCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530000000000000000000FD /* S3ConnectionCellView.swift */; };
+		C5300000000000000000000E /* S3ConnectionFormViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5300000000000000000000D /* S3ConnectionFormViewController.swift */; };
+		C53000000000000000000010 /* S3ConnectionsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5300000000000000000000F /* S3ConnectionsStore.swift */; };
+		C53000000000000000000012 /* S3DownloadCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000011 /* S3DownloadCache.swift */; };
+		C53000000000000000000014 /* S3RequestSigner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000013 /* S3RequestSigner.swift */; };
+		C53000000000000000000016 /* S3SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000015 /* S3SecretStore.swift */; };
+		C53000000000000000000018 /* S3XMLResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000017 /* S3XMLResponse.swift */; };
+		C5300000000000000000001A /* S3ClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53000000000000000000019 /* S3ClientTests.swift */; };
 		A00000000000000000000016 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000006 /* Cocoa.framework */; };
 		A00000000000000000000174 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000006 /* Cocoa.framework */; };
 		A00000000000000000000175 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000176 /* XCTest.framework */; };
@@ -206,6 +226,26 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C530000000000000000000FB /* OverlayScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayScrollView.swift; sourceTree = "<group>"; };
+		C530000000000000000000F9 /* SidebarRowWidthFittingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarRowWidthFittingTests.swift; sourceTree = "<group>"; };
+		C530000000000000000000F7 /* SidebarSectionSplitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSectionSplitter.swift; sourceTree = "<group>"; };
+		C530000000000000000000F5 /* SidebarRowWidthFitting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarRowWidthFitting.swift; sourceTree = "<group>"; };
+		C530000000000000000000F3 /* S3ConnectionsManagerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3ConnectionsManagerViewController.swift; sourceTree = "<group>"; };
+		C530000000000000000000F1 /* S3DownloadCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3DownloadCacheTests.swift; sourceTree = "<group>"; };
+		C53000000000000000000003 /* CloudStorageNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageNode.swift; sourceTree = "<group>"; };
+		C53000000000000000000005 /* CloudStorageOutlineController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageOutlineController.swift; sourceTree = "<group>"; };
+		C53000000000000000000007 /* CloudStorageSidebarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageSidebarViewController.swift; sourceTree = "<group>"; };
+		C53000000000000000000009 /* S3Client.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3Client.swift; sourceTree = "<group>"; };
+		C5300000000000000000000B /* S3Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3Connection.swift; sourceTree = "<group>"; };
+		C530000000000000000000FF /* S3ConnectionsSheetStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3ConnectionsSheetStyle.swift; sourceTree = "<group>"; };
+		C530000000000000000000FD /* S3ConnectionCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3ConnectionCellView.swift; sourceTree = "<group>"; };
+		C5300000000000000000000D /* S3ConnectionFormViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3ConnectionFormViewController.swift; sourceTree = "<group>"; };
+		C5300000000000000000000F /* S3ConnectionsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3ConnectionsStore.swift; sourceTree = "<group>"; };
+		C53000000000000000000011 /* S3DownloadCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3DownloadCache.swift; sourceTree = "<group>"; };
+		C53000000000000000000013 /* S3RequestSigner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3RequestSigner.swift; sourceTree = "<group>"; };
+		C53000000000000000000015 /* S3SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3SecretStore.swift; sourceTree = "<group>"; };
+		C53000000000000000000017 /* S3XMLResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3XMLResponse.swift; sourceTree = "<group>"; };
+		C53000000000000000000019 /* S3ClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3ClientTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000006 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		A00000000000000000000007 /* vMini.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = vMini.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000176 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = System/Library/Frameworks/XCTest.framework; sourceTree = SDKROOT; };
@@ -416,6 +456,36 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C53000000000000000000001 /* CloudStorage */ = {
+			isa = PBXGroup;
+			children = (
+				C53000000000000000000003 /* CloudStorageNode.swift */,
+				C53000000000000000000005 /* CloudStorageOutlineController.swift */,
+				C53000000000000000000007 /* CloudStorageSidebarViewController.swift */,
+				C53000000000000000000009 /* S3Client.swift */,
+				C5300000000000000000000B /* S3Connection.swift */,
+				C530000000000000000000FD /* S3ConnectionCellView.swift */,
+				C530000000000000000000FF /* S3ConnectionsSheetStyle.swift */,
+				C5300000000000000000000D /* S3ConnectionFormViewController.swift */,
+				C5300000000000000000000F /* S3ConnectionsStore.swift */,
+				C53000000000000000000011 /* S3DownloadCache.swift */,
+				C530000000000000000000F3 /* S3ConnectionsManagerViewController.swift */,
+				C53000000000000000000013 /* S3RequestSigner.swift */,
+				C53000000000000000000015 /* S3SecretStore.swift */,
+				C53000000000000000000017 /* S3XMLResponse.swift */,
+			);
+			path = CloudStorage;
+			sourceTree = "<group>";
+		};
+		C53000000000000000000002 /* CloudStorage */ = {
+			isa = PBXGroup;
+			children = (
+				C53000000000000000000019 /* S3ClientTests.swift */,
+				C530000000000000000000F1 /* S3DownloadCacheTests.swift */,
+			);
+			path = CloudStorage;
+			sourceTree = "<group>";
+		};
 		A00000000000000000000031 = {
 			isa = PBXGroup;
 			children = (
@@ -474,6 +544,7 @@
 			isa = PBXGroup;
 			children = (
 				A0000000000000000000016B /* AppButton.swift */,
+				C530000000000000000000FB /* OverlayScrollView.swift */,
 			);
 			path = Controls;
 			sourceTree = "<group>";
@@ -511,6 +582,7 @@
 		A000000000000000000001E2 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				C53000000000000000000001 /* CloudStorage */,
 				FAC000000000000000000010 /* Parquet */,
 				A00000000000000000000133 /* Editor */,
 				A00000000000000000000171 /* GoToLine */,
@@ -660,6 +732,8 @@
 			isa = PBXGroup;
 			children = (
 				A0000000000000000000010A /* OpenFilesSidebar.swift */,
+				C530000000000000000000F5 /* SidebarRowWidthFitting.swift */,
+				C530000000000000000000F7 /* SidebarSectionSplitter.swift */,
 				A00000000000000000000204 /* OpenFilesSidebarTableController.swift */,
 				A0000000000000000000010B /* SidebarSelectionRowView.swift */,
 				DA56FE95BC9A4774BE0124A7 /* Folders */,
@@ -821,6 +895,7 @@
 		5A86F52102FB45A1BBA796D1 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				C53000000000000000000002 /* CloudStorage */,
 				FAC000000000000000000011 /* Parquet */,
 				5F9EAA2312C44995ACCA6BD2 /* Editor */,
 				80C5D287E30145E098EB7EC4 /* Sidebar */,
@@ -878,6 +953,7 @@
 		80C5D287E30145E098EB7EC4 /* Sidebar */ = {
 			isa = PBXGroup;
 			children = (
+				C530000000000000000000F9 /* SidebarRowWidthFittingTests.swift */,
 				424B7AFA8F1C4C40966161B2 /* Folders */,
 			);
 			path = Sidebar;
@@ -1090,6 +1166,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				FAB000000000000000000002 /* ParquetPage.swift in Sources */,
+				C53000000000000000000004 /* CloudStorageNode.swift in Sources */,
+				C53000000000000000000006 /* CloudStorageOutlineController.swift in Sources */,
+				C53000000000000000000008 /* CloudStorageSidebarViewController.swift in Sources */,
+				C5300000000000000000000A /* S3Client.swift in Sources */,
+				C5300000000000000000000C /* S3Connection.swift in Sources */,
+				C530000000000000000000FE /* S3ConnectionCellView.swift in Sources */,
+				C53000000000000000000100 /* S3ConnectionsSheetStyle.swift in Sources */,
+				C5300000000000000000000E /* S3ConnectionFormViewController.swift in Sources */,
+				C53000000000000000000010 /* S3ConnectionsStore.swift in Sources */,
+				C53000000000000000000012 /* S3DownloadCache.swift in Sources */,
+				C530000000000000000000FC /* OverlayScrollView.swift in Sources */,
+				C530000000000000000000F8 /* SidebarSectionSplitter.swift in Sources */,
+				C530000000000000000000F6 /* SidebarRowWidthFitting.swift in Sources */,
+				C530000000000000000000F4 /* S3ConnectionsManagerViewController.swift in Sources */,
+				C53000000000000000000014 /* S3RequestSigner.swift in Sources */,
+				C53000000000000000000016 /* S3SecretStore.swift in Sources */,
+				C53000000000000000000018 /* S3XMLResponse.swift in Sources */,
 				FAB000000000000000000004 /* ParquetSession.swift in Sources */,
 				FAB000000000000000000006 /* ParquetViewController.swift in Sources */,
 				FAB000000000000000000012 /* ParquetColumnFilterView.swift in Sources */,
@@ -1236,6 +1329,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				FAB000000000000000000008 /* ParquetViewerTests.swift in Sources */,
+				C5300000000000000000001A /* S3ClientTests.swift in Sources */,
+				C530000000000000000000F2 /* S3DownloadCacheTests.swift in Sources */,
+				C530000000000000000000FA /* SidebarRowWidthFittingTests.swift in Sources */,
 				FAB000000000000000000014 /* ParquetQueryTests.swift in Sources */,
 				FAB000000000000000000016 /* ParquetPerformanceTests.swift in Sources */,
 				FAC000000000000000000008 /* ParquetIntegrationTests.swift in Sources */,

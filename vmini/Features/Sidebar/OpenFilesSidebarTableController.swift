@@ -12,6 +12,7 @@ final class OpenFilesSidebarTableController: NSObject, NSTableViewDataSource, NS
     enum Constants {
         static let rowFontSize: CGFloat = 13
         static let rowHeight: CGFloat = rowFontSize * 2
+        static let iconLeadingInset: CGFloat = 14
     }
 
     private let documentRouter: WorkspaceDocumentRouting
@@ -131,7 +132,7 @@ final class OpenFilesSidebarTableController: NSObject, NSTableViewDataSource, NS
         let textField = NSTextField(labelWithString: "")
         textField.translatesAutoresizingMaskIntoConstraints = false
         textField.usesSingleLineMode = true
-        textField.lineBreakMode = .byTruncatingMiddle
+        textField.lineBreakMode = .byClipping
         textField.textColor = AppColors.sidebarText.withAlphaComponent(0.86)
         textField.font = NSFont.systemFont(ofSize: Constants.rowFontSize)
 
@@ -141,13 +142,13 @@ final class OpenFilesSidebarTableController: NSObject, NSTableViewDataSource, NS
         cellView.addSubview(textField)
 
         NSLayoutConstraint.activate([
-            imageView.leadingAnchor.constraint(equalTo: cellView.leadingAnchor, constant: 14),
+            imageView.leadingAnchor.constraint(equalTo: cellView.leadingAnchor, constant: Constants.iconLeadingInset),
             imageView.centerYAnchor.constraint(equalTo: cellView.centerYAnchor),
             imageView.widthAnchor.constraint(equalToConstant: 16),
             imageView.heightAnchor.constraint(equalToConstant: 16),
 
             textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 6),
-            textField.trailingAnchor.constraint(equalTo: cellView.trailingAnchor, constant: -12),
+            textField.trailingAnchor.constraint(equalTo: cellView.trailingAnchor, constant: -SidebarRowWidthFitting.trailingInset),
             textField.centerYAnchor.constraint(equalTo: cellView.centerYAnchor),
         ])
 
@@ -168,6 +169,10 @@ final class OpenFilesSidebarTableController: NSObject, NSTableViewDataSource, NS
         }
 
         return untitledIcon
+    }
+
+    func attributedTitle(forRow row: Int) -> NSAttributedString? {
+        row < documents.count ? attributedTitle(for: documents[row]) : nil
     }
 
     private func attributedTitle(for document: Document) -> NSAttributedString {

@@ -15,10 +15,22 @@ final class OpenFilesSidebarViewController: NSViewController {
     }
 
     private let foldersViewController = OpenFoldersSidebarViewController()
+    private let storagesViewController: CloudStorageSidebarViewController
+    private let browserContainer = NSView()
+    private let storagesDivider = NSBox()
+    private var foldersOnlyConstraints: [NSLayoutConstraint] = []
+    private var storagesOnlyConstraints: [NSLayoutConstraint] = []
+    private var bothSectionsConstraints: [NSLayoutConstraint] = []
+    private lazy var sectionSplitter = SidebarSectionSplitter(
+        upperSection: foldersViewController.view,
+        container: browserContainer,
+        reservedHeight: Constants.separatorTopSpacing + Constants.dividerThickness + Constants.separatorBottomSpacing,
+        persistence: .shared
+    )
     private let headerContainer = NSView()
     private let headerLabel = NSTextField(labelWithString: "OPEN FILES")
-    private let scrollView = NSScrollView()
-    private let tableView = NSTableView()
+    private let scrollView = OverlayScrollView()
+    private let tableView = SidebarTableView()
     private let dividerView = NSBox()
     private let documentStore: OpenDocumentsStore
     private let folderStore: OpenFoldersStore
@@ -36,16 +48,21 @@ final class OpenFilesSidebarViewController: NSViewController {
     init(
         documentStore: OpenDocumentsStore,
         folderStore: OpenFoldersStore,
+        connectionsStore: S3ConnectionsStore? = nil,
         documentRouter: WorkspaceDocumentRouting
     ) {
         self.documentStore = documentStore
         self.folderStore = folderStore
+        self.storagesViewController = CloudStorageSidebarViewController(store: connectionsStore ?? .shared)
         self.tableController = OpenFilesSidebarTableController(documentRouter: documentRouter)
         super.init(nibName: nil, bundle: nil)
         foldersViewController.onFileSelected = { url in
             documentRouter.preview(url: url)
         }
         foldersViewController.onFileDoubleClicked = { url in
+            documentRouter.open(urls: [url], activate: url)
+        }
+        storagesViewController.onObjectDownloaded = { url in
             documentRouter.open(urls: [url], activate: url)
         }
     }
@@ -72,12 +89,14 @@ final class OpenFilesSidebarViewController: NSViewController {
         view = visualEffectView
         view.translatesAutoresizingMaskIntoConstraints = false
         addChild(foldersViewController)
+        addChild(storagesViewController)
 
         configureHeader()
         configureTableView()
 
-        let foldersView = foldersViewController.view
+        let foldersView = browserContainer
         foldersView.translatesAutoresizingMaskIntoConstraints = false
+        configureBrowserSections()
 
         let openFilesHeightConstraint = scrollView.heightAnchor.constraint(equalToConstant: 0)
         let dividerTopConstraint = dividerView.topAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: Constants.separatorTopSpacing)
@@ -151,6 +170,42 @@ final class OpenFilesSidebarViewController: NSViewController {
         headerLabel.backgroundColor = .clear
     }
 
+    private func configureBrowserSections() {
+        let folders = foldersViewController.view
+        let storages = storagesViewController.view
+        storagesDivider.boxType = .separator
+        let splitHandle = sectionSplitter.handle
+        for subview in [folders, storagesDivider, storages, splitHandle] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            browserContainer.addSubview(subview)
+            NSLayoutConstraint.activate([
+                subview.leadingAnchor.constraint(equalTo: browserContainer.leadingAnchor, constant: subview === storagesDivider ? Constants.sectionInset : 0),
+                subview.trailingAnchor.constraint(equalTo: browserContainer.trailingAnchor, constant: subview === storagesDivider ? -Constants.sectionInset : 0),
+            ])
+        }
+        foldersOnlyConstraints = [
+            folders.topAnchor.constraint(equalTo: browserContainer.topAnchor),
+            folders.bottomAnchor.constraint(equalTo: browserContainer.bottomAnchor),
+        ]
+        storagesOnlyConstraints = [
+            storages.topAnchor.constraint(equalTo: browserContainer.topAnchor),
+            storages.bottomAnchor.constraint(equalTo: browserContainer.bottomAnchor),
+        ]
+        bothSectionsConstraints = [
+            folders.topAnchor.constraint(equalTo: browserContainer.topAnchor),
+            storagesDivider.topAnchor.constraint(equalTo: folders.bottomAnchor, constant: Constants.separatorTopSpacing),
+            storagesDivider.heightAnchor.constraint(equalToConstant: Constants.dividerThickness),
+            storages.topAnchor.constraint(equalTo: storagesDivider.bottomAnchor, constant: Constants.separatorBottomSpacing),
+            storages.bottomAnchor.constraint(equalTo: browserContainer.bottomAnchor),
+            sectionSplitter.upperHeightConstraint,
+            splitHandle.centerYAnchor.constraint(equalTo: storagesDivider.centerYAnchor),
+            splitHandle.heightAnchor.constraint(equalToConstant: SidebarSectionSplitter.handleHeight),
+        ]
+        storagesViewController.onConnectionsChanged = { [weak self] in
+            self?.updateFoldersVisibility()
+        }
+    }
+
     private func configureTableView() {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("OpenFilesColumn"))
         column.resizingMask = .autoresizingMask
@@ -165,15 +220,14 @@ final class OpenFilesSidebarViewController: NSViewController {
         tableView.style = .sourceList
         tableView.usesAlternatingRowBackgroundColors = false
         tableController.attach(to: tableView)
+        tableView.rowLeadingInset = OpenFilesSidebarTableController.Constants.iconLeadingInset
+        tableView.rowTitle = { [weak self] row in self?.tableController.attributedTitle(forRow: row) }
 
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.borderType = .noBorder
-        scrollView.hasVerticalScroller = false
-        scrollView.hasHorizontalScroller = false
-        scrollView.scrollerStyle = .overlay
+        SidebarRowWidthFitting.configure(tableView, in: scrollView)
         scrollView.verticalScrollElasticity = .none
         scrollView.horizontalScrollElasticity = .none
-        scrollView.autohidesScrollers = true
         scrollView.drawsBackground = false
         scrollView.backgroundColor = .clear
         dividerView.translatesAutoresizingMaskIntoConstraints = false
@@ -188,13 +242,14 @@ final class OpenFilesSidebarViewController: NSViewController {
 
     override func viewDidLayout() {
         super.viewDidLayout()
+        sectionSplitter.layout()
         updateOpenFilesHeight()
     }
 
     private func updateOpenFilesHeight() {
         let contentHeight = tableController.contentHeight
         let availableHeight = max(0, view.bounds.height - headerContainer.frame.height)
-        let reservedFoldersHeight = folderStore.folderURLs.isEmpty
+        let reservedFoldersHeight = !hasBrowserSections
             ? 0
             : Constants.preferredFoldersHeight
                 + Constants.separatorTopSpacing
@@ -205,21 +260,42 @@ final class OpenFilesSidebarViewController: NSViewController {
         if openFilesHeightConstraint?.constant != height {
             openFilesHeightConstraint?.constant = height
         }
-        scrollView.hasVerticalScroller = contentHeight > height
+        let needsVerticalScroller = contentHeight > height
+        if scrollView.hasVerticalScroller != needsVerticalScroller {
+            scrollView.hasVerticalScroller = needsVerticalScroller
+        }
         tableView.frame.size.height = contentHeight
+    }
+
+    private var hasBrowserSections: Bool {
+        !folderStore.folderURLs.isEmpty || storagesViewController.hasConnections
     }
 
     @objc
     private func updateFoldersVisibility() {
         let hasFolders = !folderStore.folderURLs.isEmpty
+        let hasStorages = storagesViewController.hasConnections
+        let hasSections = hasFolders || hasStorages
         foldersViewController.setHidden(!hasFolders)
         foldersViewController.view.isHidden = !hasFolders
-        dividerView.isHidden = !hasFolders
-        dividerTopConstraint?.constant = hasFolders ? Constants.separatorTopSpacing : 0
-        dividerHeightConstraint?.constant = hasFolders ? Constants.dividerThickness : 0
-        foldersTopConstraint?.constant = hasFolders ? Constants.separatorBottomSpacing : 0
-        foldersBottomConstraint?.isActive = hasFolders
-        foldersHiddenHeightConstraint?.isActive = !hasFolders
+        storagesViewController.view.isHidden = !hasStorages
+        storagesDivider.isHidden = !(hasFolders && hasStorages)
+        sectionSplitter.handle.isHidden = storagesDivider.isHidden
+        NSLayoutConstraint.deactivate(foldersOnlyConstraints + storagesOnlyConstraints + bothSectionsConstraints)
+        if hasFolders && hasStorages {
+            NSLayoutConstraint.activate(bothSectionsConstraints)
+        } else if hasStorages {
+            NSLayoutConstraint.activate(storagesOnlyConstraints)
+        } else if hasFolders {
+            NSLayoutConstraint.activate(foldersOnlyConstraints)
+        }
+        browserContainer.isHidden = !hasSections
+        dividerView.isHidden = !hasSections
+        dividerTopConstraint?.constant = hasSections ? Constants.separatorTopSpacing : 0
+        dividerHeightConstraint?.constant = hasSections ? Constants.dividerThickness : 0
+        foldersTopConstraint?.constant = hasSections ? Constants.separatorBottomSpacing : 0
+        foldersBottomConstraint?.isActive = hasSections
+        foldersHiddenHeightConstraint?.isActive = !hasSections
         updateOpenFilesHeight()
     }
 
