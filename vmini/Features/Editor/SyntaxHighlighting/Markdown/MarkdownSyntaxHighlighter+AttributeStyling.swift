@@ -63,6 +63,51 @@ enum MarkdownAttributeStyler {
         }
     }
 
+    static func applyInlineDecorations(
+        _ tokens: [TreeSitterHighlightWork.Token],
+        to textStorage: NSTextStorage,
+        in targetRange: NSRange,
+        baseFont: NSFont,
+        theme: SyntaxTheme
+    ) {
+        let source = textStorage.string as NSString
+        var variants: [MarkdownInlineDecoration: [NSFont: NSFont]] = [:]
+        for token in tokens {
+            if case .color(.emphasisMarker) = token.style {
+                textStorage.applyForegroundColor(theme.emphasisMarker, range: NSIntersectionRange(token.range, targetRange))
+                continue
+            }
+            guard case .markdownDecoration(let decoration) = token.style,
+                  let contentRange = decoration.contentRange(in: token.range, source: source) else { continue }
+            let range = NSIntersectionRange(contentRange, targetRange)
+            guard range.length > 0 else { continue }
+
+            if decoration == .strikethrough {
+                textStorage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
+                continue
+            }
+
+            textStorage.enumerateAttribute(.font, in: range, options: .longestEffectiveRangeNotRequired) { value, span, _ in
+                let font = value as? NSFont ?? baseFont
+                let variant = variants[decoration]?[font] ?? decoratedFont(font, adding: decoration == .bold ? .boldFontMask : .italicFontMask)
+                variants[decoration, default: [:]][font] = variant
+                textStorage.applyFont(variant, range: span)
+            }
+        }
+    }
+
+    private static func decoratedFont(_ font: NSFont, adding trait: NSFontTraitMask) -> NSFont {
+        let manager = NSFontManager.shared
+        let current = manager.traits(of: font)
+        guard !current.contains(trait) else { return font }
+        let requested = current.intersection([.boldFontMask, .italicFontMask]).union(trait)
+        let variant = manager.convert(font, toHaveTrait: requested)
+        if manager.traits(of: variant).contains(requested) { return variant }
+
+        let fallback = EditorFontResolver.font(for: .fallback, size: font.pointSize)
+        return manager.convert(fallback, toHaveTrait: requested)
+    }
+
     private static func headingTextColor(
         for level: Int,
         theme: SyntaxTheme

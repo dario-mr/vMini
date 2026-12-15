@@ -16,14 +16,14 @@ enum SQLSyntaxLexer {
     static func dirtyRange(old: [Token], new: [Token], edited: NSRange, delta: Int) -> NSRange {
         var prefix = 0
         while prefix < old.count, prefix < new.count, NSMaxRange(new[prefix].range) <= edited.location,
-              old[prefix].range == new[prefix].range, old[prefix].role == new[prefix].role {
+              old[prefix].range == new[prefix].range, old[prefix].style == new[prefix].style {
             prefix += 1
         }
         var oldEnd = old.count, newEnd = new.count
         while oldEnd > prefix, newEnd > prefix, new[newEnd - 1].range.location >= NSMaxRange(edited),
               old[oldEnd - 1].range.location + delta == new[newEnd - 1].range.location,
               old[oldEnd - 1].range.length == new[newEnd - 1].range.length,
-              old[oldEnd - 1].role == new[newEnd - 1].role {
+              old[oldEnd - 1].style == new[newEnd - 1].style {
             oldEnd -= 1
             newEnd -= 1
         }
@@ -156,7 +156,7 @@ private struct Lexer {
             previousWord = nil
         }
         guard let role, stop > start else { return }
-        if let last = tokens.last, last.role == role, NSMaxRange(last.range) == start {
+        if let last = tokens.last, last.style == .color(role), NSMaxRange(last.range) == start {
             tokens[tokens.count - 1] = .init(range: NSRange(location: last.range.location, length: stop - last.range.location), role: role)
         } else {
             tokens.append(.init(range: NSRange(location: start, length: stop - start), role: role))

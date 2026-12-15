@@ -26,7 +26,9 @@ struct TreeSitterSyntaxDefinition: Sendable {
         self.inlineLanguage = inlineLanguage
         if let inlineLanguage, let inlineHighlightsQuery {
             self.inlineHighlightsQuery = try! SwiftTreeSitter.Query(language: inlineLanguage, data: Data(inlineHighlightsQuery.utf8))
-            inlineRangesQuery = try! SwiftTreeSitter.Query(language: language, data: Data("(inline) @inline".utf8))
+            inlineRangesQuery = try! SwiftTreeSitter.Query(
+                language: language, data: Data("(inline) @inline (pipe_table_cell) @cell".utf8)
+            )
         } else {
             self.inlineHighlightsQuery = nil
             inlineRangesQuery = nil
@@ -197,6 +199,9 @@ enum TreeSitterSyntaxGrammar {
     private static let markdownInlineQuery = #"""
     [(code_span) (link_title)] @inlineCode
     (emphasis_delimiter) @emphasisMarker
+    (strong_emphasis) @bold
+    (emphasis) @italic
+    (strikethrough) @strikethrough
     [(link_text) (image_description)] @linkText
     [(link_destination) (uri_autolink)] @linkURL
     """#

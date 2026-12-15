@@ -80,10 +80,6 @@ enum MarkdownLineStylePlanner {
             appendStyle(.color(.linkText), range: token.textRange, targetRange: targetRange, to: &styles)
             appendStyle(.color(.linkURL), range: token.urlRange, targetRange: targetRange, to: &styles)
         }
-
-        for markerRange in emphasisMarkerRanges(in: line, offset: lineRange.location) where !overlapsAny(markerRange, with: markersToSkip) {
-            appendStyle(.color(.emphasisMarker), range: markerRange, targetRange: targetRange, to: &styles)
-        }
     }
 
     private static func appendStyle(
@@ -277,64 +273,6 @@ enum MarkdownLineStylePlanner {
         }
 
         return ranges
-    }
-
-    private static func emphasisMarkerRanges(in line: String, offset: Int) -> [NSRange] {
-        let characters = Array(line)
-        var ranges: [NSRange] = []
-        var index = 0
-
-        while index < characters.count {
-            let character = characters[index]
-            guard character == "*" || character == "_" else {
-                index += 1
-                continue
-            }
-
-            let markerLength = (index + 1 < characters.count && characters[index + 1] == character) ? 2 : 1
-            let contentStart = index + markerLength
-            guard contentStart < characters.count else {
-                index += markerLength
-                continue
-            }
-
-            if let closeIndex = closingMarkerIndex(
-                in: characters,
-                marker: character,
-                markerLength: markerLength,
-                searchStart: contentStart
-            ) {
-                ranges.append(NSRange(location: offset + index, length: markerLength))
-                ranges.append(NSRange(location: offset + closeIndex, length: markerLength))
-                index = closeIndex + markerLength
-            } else {
-                index += markerLength
-            }
-        }
-
-        return ranges
-    }
-
-    private static func closingMarkerIndex(
-        in characters: [Character],
-        marker: Character,
-        markerLength: Int,
-        searchStart: Int
-    ) -> Int? {
-        var index = searchStart
-        while index + markerLength - 1 < characters.count {
-            if markerLength == 2 {
-                if characters[index] == marker && characters[index + 1] == marker {
-                    return index
-                }
-            } else if characters[index] == marker {
-                return index
-            }
-
-            index += 1
-        }
-
-        return nil
     }
 
     private static func overlapsAny(_ range: NSRange, with ranges: [NSRange]) -> Bool {
