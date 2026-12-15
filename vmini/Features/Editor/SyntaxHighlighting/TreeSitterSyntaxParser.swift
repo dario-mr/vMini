@@ -4,8 +4,22 @@ import SwiftTreeSitter
 
 struct TreeSitterHighlightWork: Sendable {
     struct Token: Sendable {
+        enum Style: Equatable, Sendable {
+            case color(SyntaxColorRole)
+            case markdownDecoration(MarkdownInlineDecoration)
+        }
+
         let range: NSRange
-        let role: SyntaxColorRole
+        let style: Style
+
+        init(range: NSRange, style: Style) {
+            self.range = range
+            self.style = style
+        }
+
+        init(range: NSRange, role: SyntaxColorRole) {
+            self.init(range: range, style: .color(role))
+        }
     }
 
     let range: NSRange
@@ -121,7 +135,7 @@ final class TreeSitterSyntaxParser {
         tokens.sort {
             if $0.range.location == $1.range.location {
                 if $0.range.length != $1.range.length { return $0.range.length > $1.range.length }
-                return rolePriority($0.role) < rolePriority($1.role)
+                return stylePriority($0.style) < stylePriority($1.style)
             }
             return $0.range.location < $1.range.location
         }
@@ -155,6 +169,9 @@ final class TreeSitterSyntaxParser {
             match.captures.compactMap { capture in
                 var tokenRange = capture.range
                 guard let captureName = capture.name, tokenRange.length > 0 else { return nil }
+                if syntax == .markdown, let decoration = MarkdownInlineDecoration(capture: capture) {
+                    return TreeSitterHighlightWork.Token(range: tokenRange, style: .markdownDecoration(decoration))
+                }
                 let role = TreeSitterSyntaxGrammar.role(
                     for: captureName,
                     text: source.substring(with: tokenRange.clamped(toLength: source.length)),
@@ -233,11 +250,11 @@ final class TreeSitterSyntaxParser {
         return Point(row: lower, column: (offset - lineStarts[lower]) * 2)
     }
 
-    private func rolePriority(_ role: SyntaxColorRole) -> Int {
-        switch role {
-        case .variable, .plainText: 0
-        case .builtin: 1
-        case .string, .comment, .operator: 2
+    private func stylePriority(_ style: TreeSitterHighlightWork.Token.Style) -> Int {
+        switch style {
+        case .color(.variable), .color(.plainText): 0
+        case .color(.builtin): 1
+        case .color(.string), .color(.comment), .color(.operator): 2
         default: 3
         }
     }

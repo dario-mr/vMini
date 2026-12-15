@@ -205,8 +205,8 @@ final class SyntaxHighlightingTests: XCTestCase {
             let incremental = parser.highlight(text: editedText, in: nil, edits: [edit])
             let fresh = TreeSitterSyntaxParser(language: sample.language).highlight(text: editedText, in: nil)
             XCTAssertEqual(
-                incremental.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.role))" },
-                fresh.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.role))" },
+                incremental.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.style))" },
+                fresh.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.style))" },
                 "Incremental parse diverged for \(sample.language)"
             )
         }
@@ -227,6 +227,85 @@ final class SyntaxHighlightingTests: XCTestCase {
 
         assertColor(theme.inlineCode, at: nsText.range(of: "`code`").location, in: storage)
         assertColor(theme.propertyKey, at: nsText.range(of: "\"name\"").location, in: storage)
+    }
+
+    func testMarkdownInlineDecorationsComposeAndPreserveSource() throws {
+        let text = #"""
+        # _Heading_
+
+        🧪 **bold**, __strong__, *italic*, _emphasis_, ***both***, [**label**](https://example.com).
+        ~~removed~~, ~gone~, and ~~***combined***~~. Literal ~~~tildes~~~ and snake_case_name.
+        Escaped \*escaped\*, inline `**inline**`, and indented code below.
+
+            **indented** ~~code~~
+
+        ```markdown
+        **fenced** ~~fence~~
+        ```
+
+        | Header | Column |
+        | --- | --- |
+        | *cell* | ~~deleted~~ |
+        """#
+        let storage = makeHighlightedStorage(text, language: .markdown)
+        let source = text as NSString
+        let samples: [(String, NSFontDescriptor.SymbolicTraits, Bool)] = [
+            ("Heading", [.bold, .italic], false),
+            ("bold", .bold, false), ("strong", .bold, false),
+            ("italic", .italic, false), ("emphasis", .italic, false),
+            ("both", [.bold, .italic], false), ("label", .bold, false),
+            ("removed", [], true), ("gone", [], true), ("combined", [.bold, .italic], true),
+            ("tildes", [], false), ("case", [], false), ("escaped", [], false),
+            ("inline**", [], false), ("indented**", [], false), ("~~code~~", [], false),
+            ("fenced**", [], false), ("~~fence~~", [], false),
+            ("cell", .italic, false), ("deleted", [], true),
+        ]
+        for (sample, expectedTraits, struck) in samples {
+            let range = source.range(of: sample)
+            guard range.location != NSNotFound else {
+                XCTFail("Missing sample: \(sample)")
+                continue
+            }
+            for index in range.location..<NSMaxRange(range) {
+                let font = try XCTUnwrap(storage.attribute(.font, at: index, effectiveRange: nil) as? NSFont)
+                XCTAssertEqual(font.fontDescriptor.symbolicTraits.intersection([.bold, .italic]), expectedTraits, sample)
+                let strike = storage.attribute(.strikethroughStyle, at: index, effectiveRange: nil) as? Int
+                XCTAssertEqual(strike, struck ? NSUnderlineStyle.single.rawValue : nil, sample)
+            }
+        }
+        let headingFont = try XCTUnwrap(storage.attribute(.font, at: source.range(of: "Heading").location, effectiveRange: nil) as? NSFont)
+        XCTAssertEqual(headingFont.pointSize, 13 * MarkdownAttributeStyler.Constants.headingScales[0], accuracy: 0.001)
+        let strikeRange = source.range(of: "~~removed~~")
+        for index in [strikeRange.location, strikeRange.location + 1, NSMaxRange(strikeRange) - 2, NSMaxRange(strikeRange) - 1] {
+            XCTAssertNil(storage.attribute(.strikethroughStyle, at: index, effectiveRange: nil))
+        }
+        XCTAssertEqual(storage.string, text)
+    }
+
+    func testMarkdownMultilineDecorationsClearWhenClosingDelimitersAreRemoved() async throws {
+        let storage = unhighlightedStorage("~~***First line\nsecond line***~~\n\nAnother paragraph")
+        let controller = EditorSyntaxHighlightController(
+            highlighterRegistry: .shared,
+            textStorageProvider: { storage },
+            syntaxThemeProvider: { ThemeCatalog.palette(for: .default).syntaxTheme },
+            baseFontProvider: { EditorFontResolver.font(for: .fallback, size: 13) }
+        )
+        controller.refresh(language: .markdown)
+        try await waitForCondition { self.highlightingMatchesFresh(storage, language: .markdown) }
+        let first = (storage.string as NSString).range(of: "First line").location
+        assertBoldFont(at: first, in: storage)
+        XCTAssertEqual(storage.attribute(.strikethroughStyle, at: first, effectiveRange: nil) as? Int, NSUnderlineStyle.single.rawValue)
+
+        let closing = (storage.string as NSString).range(of: "***~~")
+        applyEdit("", replacing: closing, in: storage, controller: controller)
+        try await waitForCondition { self.highlightingMatchesFresh(storage, language: .markdown) }
+        assertNonBoldFont(at: first, in: storage)
+        XCTAssertNil(storage.attribute(.strikethroughStyle, at: first, effectiveRange: nil))
+
+        applyEdit("***~~", at: closing.location, in: storage, controller: controller)
+        try await waitForCondition { self.highlightingMatchesFresh(storage, language: .markdown) }
+        assertBoldFont(at: first, in: storage)
+        XCTAssertEqual(storage.attribute(.strikethroughStyle, at: first, effectiveRange: nil) as? Int, NSUnderlineStyle.single.rawValue)
     }
 
     func testMarkdownCodeFencesDispatchEveryTreeSitterSyntax() {
@@ -996,7 +1075,8 @@ final class SyntaxHighlightingTests: XCTestCase {
         let expected = (updatedText as NSString).range(of: "\"first\nmiddle expanded\nlast\"")
         let theme = ThemeCatalog.palette(for: .default).syntaxTheme
         XCTAssertTrue(work.tokens.contains {
-            $0.range == expected && theme.color(for: $0.role).isEqual(theme.string)
+            guard $0.range == expected, case .color(let role) = $0.style else { return false }
+            return theme.color(for: role).isEqual(theme.string)
         })
     }
 
@@ -1284,8 +1364,8 @@ final class SyntaxHighlightingTests: XCTestCase {
             let incremental = parser.highlight(text: text, in: nil, edits: [context])
             let fresh = TreeSitterSyntaxParser(language: language).highlight(text: text, in: nil)
             XCTAssertEqual(
-                incremental.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.role))" },
-                fresh.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.role))" },
+                incremental.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.style))" },
+                fresh.tokens.map { "\($0.range.location):\($0.range.length):\(String(describing: $0.style))" },
                 "Incremental parse diverged for \(language) after replacing \(edit.replaced)"
             )
         }
@@ -1359,7 +1439,7 @@ final class SyntaxHighlightingTests: XCTestCase {
         guard storage.length == fresh.length else { return false }
 
         for index in 0..<storage.length {
-            for key in [NSAttributedString.Key.foregroundColor, .backgroundColor, .font] {
+            for key in [NSAttributedString.Key.foregroundColor, .backgroundColor, .font, .strikethroughStyle] {
                 let actual = storage.attribute(key, at: index, effectiveRange: nil)
                 let expected = fresh.attribute(key, at: index, effectiveRange: nil)
                 if actual == nil || expected == nil {

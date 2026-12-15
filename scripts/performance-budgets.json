@@ -89,6 +89,7 @@
     "edit.large-document.mixed-markdown": "full-corpus-edit",
     "editor.large-table.selection": "table-selection",
     "editor.large-table.typing": "table-typing",
+    "editor.large-table.decorated-cell-typing": "table-typing",
     "edit.large-document.java": "very-large-edit",
     "edit.rapid-typing": "large-edit",
     "edit.unicode-incomplete-syntax": "warm-edit",

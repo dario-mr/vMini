@@ -143,6 +143,9 @@ final class MarkdownSyntaxHighlighter: SyntaxHighlighter {
             ?? MarkdownTableParser.parse(text, in: MarkdownTableParser.blockRange(around: targetRange, in: text),
                 excluding: fenceCache.blocks.map(\.totalRange) + (syntaxWork.markdownHTMLBlocks ?? MarkdownHTMLBlocks.ranges(in: text)))
         MarkdownTableRendering.applyStyles(tables, to: textStorage, in: targetRange, font: baseFont, theme: theme)
+        MarkdownAttributeStyler.applyInlineDecorations(
+            syntaxWork.tokens, to: textStorage, in: targetRange, baseFont: baseFont, theme: theme
+        )
     }
 
     nonisolated func makeFenceCache(in text: NSString) -> FenceCache {

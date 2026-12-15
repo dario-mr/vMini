@@ -196,6 +196,7 @@ final class EditorSyntaxHighlightController {
             textStorage.applyForegroundColor(syntaxTheme.plainText, range: targetRange)
             textStorage.applyBackgroundColor(nil, range: targetRange)
             textStorage.removeAttribute(.underlineStyle, range: targetRange)
+            textStorage.removeAttribute(.strikethroughStyle, range: targetRange)
             if let markdownHighlighter = highlighter as? MarkdownSyntaxHighlighter,
                let fenceCache = markdownFenceCache,
                let markdownWork {

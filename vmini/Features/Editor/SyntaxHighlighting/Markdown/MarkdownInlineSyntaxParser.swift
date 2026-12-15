@@ -1,7 +1,43 @@
 import Foundation
 import SwiftTreeSitter
 
+enum MarkdownInlineDecoration: String, Sendable {
+    case bold
+    case italic
+    case strikethrough
+
+    init?(capture: QueryCapture) {
+        guard let name = capture.name, let decoration = Self(rawValue: name) else { return nil }
+        if decoration == .strikethrough, let parent = capture.node.parent, parent.nodeType == "strikethrough",
+           parent.range.location + 1 == capture.range.location || parent.range.upperBound - 1 == capture.range.upperBound {
+            // The grammar uses nested nodes for consecutive tildes.
+            return nil
+        }
+        self = decoration
+    }
+
+    func contentRange(in range: NSRange, source: NSString) -> NSRange? {
+        let delimiterWidth: Int
+        switch self {
+        case .bold:
+            delimiterWidth = 2
+        case .italic:
+            delimiterWidth = 1
+        case .strikethrough:
+            let tilde: UInt16 = 0x7E
+            let offsets = 0..<min(3, range.length)
+            let openingWidth = offsets.prefix { source.character(at: range.location + $0) == tilde }.count
+            let closingWidth = offsets.prefix { source.character(at: range.upperBound - 1 - $0) == tilde }.count
+            guard (1...2).contains(openingWidth), openingWidth == closingWidth else { return nil }
+            delimiterWidth = openingWidth
+        }
+        guard range.length > 2 * delimiterWidth else { return nil }
+        return NSRange(location: range.location + delimiterWidth, length: range.length - 2 * delimiterWidth)
+    }
+}
+
 final class MarkdownInlineSyntaxParser {
+    private static let decorationMarkers = CharacterSet(charactersIn: "*_~")
     private let parser: Parser
     private let query: Query
     private let rangesQuery: Query
@@ -32,7 +68,15 @@ final class MarkdownInlineSyntaxParser {
         let boundaryRange = NSRange(location: range.location, length: min(range.length + 1, source.length - range.location))
         range = source.lineRange(for: boundaryRange).clamped(toLength: source.length)
         let inlineRanges = rangesQuery.execute(in: tree).flatMap { match in
-            match.captures.map(\.node.tsRange).filter { $0.bytes.lowerBound < $0.bytes.upperBound }
+            match.captures.compactMap { capture -> TSRange? in
+                let node = capture.node
+                guard node.range.length > 0 else { return nil }
+                if capture.name == "cell",
+                   source.rangeOfCharacter(from: Self.decorationMarkers, range: node.range).location == NSNotFound {
+                    return nil
+                }
+                return node.tsRange
+            }
         }
         var updatedTrees: [MutableTree] = []
         var reusedIndices: Set<Int> = []
