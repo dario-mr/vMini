@@ -160,9 +160,12 @@ final class EditorMarkdownLinkTests: XCTestCase {
     func testWebURLDetectionHandlesPunctuationUnicodeAndOnlyWebSchemes() {
         let source = "😀 (https://example.com/a?q=1#part), http://example.org.\nwww.example.net"
         let matches = WebLink.matches(in: source, range: NSRange(location: 0, length: source.utf16.count))
-        XCTAssertEqual(matches.compactMap(\.url).map(\.absoluteString), [
-            "https://example.com/a?q=1#part", "http://example.org", "http://www.example.net"
+        let urls = matches.compactMap(\.url)
+        XCTAssertEqual(urls.dropLast().map(\.absoluteString), [
+            "https://example.com/a?q=1#part", "http://example.org"
         ])
+        // The scheme NSDataDetector gives a bare host depends on the macOS version.
+        XCTAssertEqual(urls.last?.host(), "www.example.net")
         for match in matches {
             XCTAssertEqual(WebLink.url(in: source, at: match.range.location), match.url)
             XCTAssertEqual(WebLink.url(in: source, at: NSMaxRange(match.range) - 1), match.url)

@@ -1,5 +1,5 @@
 {
-  "originHash" : "902d40ad7442414386accf1a7acfce127308b98b8dad68c04319108cc6c3bb84",
+  "originHash" : "9467b7e0d6bd3128ee32efce7fd1c00764e00f4de9cbc12372fac5d4dd65c1b6",
   "pins" : [
     {
       "identity" : "runestone",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChimeHQ/SwiftTreeSitter",
       "state" : {
-        "revision" : "08ef81eb8620617b55b08868126707ad72bf754f",
-        "version" : "0.25.0"
+        "revision" : "f97df585296977d8fcaf644cbde567151d1367b8",
+        "version" : "0.10.0"
       }
     },
     {

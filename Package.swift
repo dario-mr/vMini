@@ -10,7 +10,7 @@ let package = Package(
     dependencies: [
         .package(path: "Packages/DuckDB"),
         .package(path: "Packages/TreeSitterJavaGrammar"),
-        .package(url: "https://github.com/ChimeHQ/SwiftTreeSitter", exact: "0.25.0"),
+        .package(url: "https://github.com/ChimeHQ/SwiftTreeSitter", exact: "0.10.0"),
         .package(url: "https://github.com/tree-sitter-grammars/tree-sitter-ssh-config", exact: "0.5.0"),
         .package(url: "https://github.com/fwcd/tree-sitter-kotlin", exact: "0.3.8"),
         .package(url: "https://github.com/simonbs/TreeSitterLanguages", exact: "0.1.10"),

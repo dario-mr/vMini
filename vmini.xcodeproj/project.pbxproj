@@ -1519,7 +1519,7 @@
         C0000000000000000000000B /* SwiftTreeSitter */ = {
             isa = XCRemoteSwiftPackageReference;
             repositoryURL = "https://github.com/ChimeHQ/SwiftTreeSitter";
-            requirement = { kind = exactVersion; version = 0.25.0; };
+            requirement = { kind = exactVersion; version = 0.10.0; };
         };
         C00000000000000000000033 /* tree-sitter-ssh-config */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/tree-sitter-grammars/tree-sitter-ssh-config"; requirement = { kind = exactVersion; version = 0.5.0; }; };
         C00000000000000000000035 /* tree-sitter-kotlin */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/fwcd/tree-sitter-kotlin"; requirement = { kind = exactVersion; version = 0.3.8; }; };
